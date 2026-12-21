@@ -75,4 +75,9 @@ class NotifierMessageStore(
     private fun notifyChange() {
         localStore.notifyChange()
     }
+
+    override fun setMessageCategories(folderId: FolderId, categories: Map<String, String>) {
+        messageStore.setMessageCategories(folderId, categories)
+        notifyChange()
+    }
 }
