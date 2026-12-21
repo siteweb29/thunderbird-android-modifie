@@ -1134,6 +1134,21 @@ internal class RealImapFolder(
         return searchResponse.numbers.firstOrNull()?.toString()
     }
 
+    override fun searchUidsByGmailQuery(query: String): Set<String>? {
+        require(query.none { it.isISOControl() }) { "Gmail query must not contain control characters" }
+        checkOpen()
+        if (!connection.hasCapability(Capabilities.X_GM_EXT_1)) return null
+
+        val command = "UID SEARCH X-GM-RAW ${ImapUtility.encodeString(query)}"
+        val imapResponses = try {
+            executeSimpleCommand(command)
+        } catch (ioe: IOException) {
+            throw ioExceptionHandler(connection, ioe)
+        }
+
+        return SearchResponse.parse(imapResponses).numbers.map { it.toString() }.toSet()
+    }
+
     @Throws(MessagingException::class)
     override fun deleteMessages(messages: List<ImapMessage>) {
         checkOpenWithWriteAccess()

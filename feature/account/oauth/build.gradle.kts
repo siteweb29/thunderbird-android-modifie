@@ -22,6 +22,7 @@ dependencies {
     implementation(projects.feature.account.common)
 
     implementation(libs.appauth)
+    implementation(libs.androidx.browser)
     implementation(libs.jetbrains.compose.material3)
 
     testImplementation(projects.core.ui.compose.testing)

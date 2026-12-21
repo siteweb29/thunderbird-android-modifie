@@ -96,6 +96,11 @@ class AuthorizationRepository(
             }
             .build()
 
-        return service.getAuthorizationRequestIntent(authRequest)
+        val customTabsIntent = service
+            .createCustomTabsIntentBuilder()
+            .setEphemeralBrowsingEnabled(true)
+            .build()
+
+        return service.getAuthorizationRequestIntent(authRequest, customTabsIntent)
     }
 }

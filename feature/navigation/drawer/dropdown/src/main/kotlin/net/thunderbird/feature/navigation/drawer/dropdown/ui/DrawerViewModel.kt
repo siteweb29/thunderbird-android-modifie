@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import net.thunderbird.core.ui.contract.mvi.BaseViewModel
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.account.UnifiedAccountId
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.DomainContract.UseCase
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayAccount
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayFolder
@@ -161,6 +162,8 @@ internal class DrawerViewModel(
 
             is Event.OnFolderClick -> openFolder(event.folder)
 
+            is Event.OnCategoryClick -> openCategory(event.category)
+
             is Event.OnAccountViewClick -> {
                 openAccount(
                     state.value.accounts.nextOrFirst(event.account),
@@ -265,6 +268,18 @@ internal class DrawerViewModel(
         } else if (folder is UnifiedDisplayFolder) {
             emitEffect(Effect.OpenUnifiedFolder(folder.role))
         }
+
+        viewModelScope.launch {
+            delay(DRAWER_CLOSE_DELAY)
+            emitEffect(Effect.CloseDrawer)
+        }
+    }
+
+    private fun openCategory(category: String) {
+        val accountId = state.value.selectedAccountId ?: return
+        if (accountId == UnifiedAccountId) return
+
+        emitEffect(Effect.OpenCategory(accountId = accountId, category = category))
 
         viewModelScope.launch {
             delay(DRAWER_CLOSE_DELAY)

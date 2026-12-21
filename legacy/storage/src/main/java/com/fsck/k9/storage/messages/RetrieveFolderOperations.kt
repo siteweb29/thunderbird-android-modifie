@@ -82,6 +82,7 @@ SELECT ${FOLDER_COLUMNS.joinToString()}, (
   WHERE messages.folder_id = folders.id
     AND messages.empty = 0 AND messages.deleted = 0
     AND (messages.read = 0 OR folders.id = ?)
+    AND (folders.type <> 'inbox' OR messages.category IN ('primary', 'updates'))
 ), (
   SELECT COUNT(messages.id)
   FROM messages
@@ -156,7 +157,7 @@ $displayModeSelection
     fun getUnreadMessageCount(folderId: Long): Int {
         return lockableDatabase.execute(false) { db ->
             db.rawQuery(
-                "SELECT COUNT(id) FROM messages WHERE empty = 0 AND deleted = 0 AND read = 0 AND folder_id = ?",
+                "SELECT COUNT(messages.id) FROM messages JOIN folders ON (folders.id = messages.folder_id) WHERE messages.empty = 0 AND messages.deleted = 0 AND messages.read = 0 AND messages.folder_id = ? AND (folders.type <> 'inbox' OR messages.category IN ('primary', 'updates'))",
                 arrayOf(folderId.toString()),
             ).use { cursor ->
                 if (cursor.moveToFirst()) cursor.getInt(0) else 0
@@ -165,7 +166,10 @@ $displayModeSelection
     }
 
     fun getUnreadMessageCount(conditions: SearchConditionTreeNode?): Int {
-        return getMessageCount(condition = "messages.read = 0", conditions)
+        return getMessageCount(
+            condition = "messages.read = 0 AND (folders.type <> 'inbox' OR messages.category IN ('primary', 'updates'))",
+            conditions,
+        )
     }
 
     fun getStarredMessageCount(conditions: SearchConditionTreeNode?): Int {

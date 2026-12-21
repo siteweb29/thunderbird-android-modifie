@@ -27,6 +27,12 @@ import net.thunderbird.core.common.mail.Flag
 
 private const val TAG = "ImapSync"
 
+/**
+ * Gmail categories (besides "primary") that are looked up in the inbox. Messages in none of these are "primary".
+ */
+private val INBOX_CATEGORIES = setOf("primary", "updates")
+private val GMAIL_CATEGORIES = listOf("promotions", "social", "updates", "forums")
+
 internal class ImapSync(
     private val accountId: String,
     private val backendStorage: BackendStorage,
@@ -311,6 +317,17 @@ internal class ImapSync(
     ) {
         val folder = remoteFolder.serverId
 
+        // Gmail categories (null if this isn't the inbox of a Gmail account). Must be known before downloading
+        // messages, because the new mail notification is decided while each message is downloaded.
+        val categories = fetchGmailCategories(remoteFolder)
+        if (categories != null) {
+            // Messages already stored locally: update their category ("primary" if Gmail no longer categorizes them)
+            val localCategories = backendFolder.getMessageServerIds().associateWith { uid ->
+                categories[uid] ?: "primary"
+            }
+            backendFolder.setMessageCategories(localCategories)
+        }
+
         val syncFlagMessages = mutableListOf<ImapMessage>()
         var unsyncedMessages = mutableListOf<ImapMessage>()
         val downloadedMessageCount = AtomicInteger(0)
@@ -384,6 +401,7 @@ internal class ImapSync(
             todo = todo,
             highestKnownUid = highestKnownUid,
             listener = listener,
+            categories = categories,
         )
         smallMessages.clear()
 
@@ -400,6 +418,7 @@ internal class ImapSync(
             highestKnownUid = highestKnownUid,
             listener = listener,
             maxDownloadSize = maxDownloadSize,
+            categories = categories,
         )
         largeMessages.clear()
 
@@ -525,6 +544,39 @@ internal class ImapSync(
         )
     }
 
+    /**
+     * Returns a map of message UID -> Gmail category for the non-primary messages of the inbox,
+     * or `null` if this isn't the inbox of a Gmail account.
+     *
+     * If Gmail doesn't answer, the exception is NOT caught: the inbox sync is aborted and retried at the
+     * next sync, so no message is downloaded with an unknown category.
+     */
+    private fun fetchGmailCategories(remoteFolder: ImapFolder): Map<String, String>? {
+        if (!remoteFolder.serverId.equals("INBOX", ignoreCase = true)) return null
+
+        val categories = mutableMapOf<String, String>()
+        for (category in GMAIL_CATEGORIES) {
+            val uids = remoteFolder.searchUidsByGmailQuery("category:$category") ?: return null
+            uids.forEach { uid -> categories[uid] = category }
+        }
+        return categories
+    }
+
+    /**
+     * Stores the category of a just-downloaded message.
+     *
+     * @return `true` if the message is not in the primary category.
+     */
+    private fun storeCategory(
+        backendFolder: BackendFolder,
+        categories: Map<String, String>?,
+        messageServerId: String,
+    ): Boolean {
+        val category = categories?.get(messageServerId) ?: return false
+        backendFolder.setMessageCategories(mapOf(messageServerId to category))
+        return category !in INBOX_CATEGORIES
+    }
+
     private suspend fun downloadSmallMessages(
         remoteFolder: ImapFolder,
         backendFolder: BackendFolder,
@@ -534,6 +586,7 @@ internal class ImapSync(
         todo: Int,
         highestKnownUid: Long?,
         listener: SyncListener,
+        categories: Map<String, String>?,
     ) {
         val folder = remoteFolder.serverId
         val fetchProfile = FetchProfile().apply {
@@ -565,7 +618,9 @@ internal class ImapSync(
                         // Update the listener with what we've found
                         listener.syncProgress(folderServerId = folder, completed = progress.get(), total = todo)
 
-                        val isOldMessage = isOldMessage(messageServerId, highestKnownUid)
+                        // Messages in a Gmail category (promotions, social, ...) must not trigger a notification
+                        val isCategorized = storeCategory(backendFolder, categories, messageServerId)
+                        val isOldMessage = isCategorized || isOldMessage(messageServerId, highestKnownUid)
                         listener.syncNewMessage(
                             folderServerId = folder,
                             messageServerId = messageServerId,
@@ -592,6 +647,7 @@ internal class ImapSync(
         highestKnownUid: Long?,
         listener: SyncListener,
         maxDownloadSize: Int,
+        categories: Map<String, String>?,
     ) {
         val folder = remoteFolder.serverId
         val fetchProfile = FetchProfile().apply {
@@ -624,7 +680,9 @@ internal class ImapSync(
 
             listener.syncProgress(folderServerId = folder, completed = progress.get(), total = todo)
 
-            val isOldMessage = isOldMessage(messageServerId, highestKnownUid)
+            // Messages in a Gmail category (promotions, social, ...) must not trigger a notification
+            val isCategorized = storeCategory(backendFolder, categories, messageServerId)
+            val isOldMessage = isCategorized || isOldMessage(messageServerId, highestKnownUid)
             listener.syncNewMessage(
                 folderServerId = folder,
                 messageServerId = messageServerId,
@@ -699,7 +757,7 @@ internal class ImapSync(
             messages = listOf(message),
             fetchProfile = fetchProfile,
             listener = null,
-            maxDownloadSize = maxDownloadSize
+            maxDownloadSize = maxDownloadSize,
         )
 
         // Store the updated message locally

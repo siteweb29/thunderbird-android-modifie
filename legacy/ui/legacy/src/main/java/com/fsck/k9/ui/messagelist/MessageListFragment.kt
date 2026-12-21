@@ -2118,6 +2118,9 @@ class MessageListFragment :
             if (updateForMe(accountId, folderId)) {
                 handler.progress(false)
                 handler.folderLoading(folderId, false)
+                activity?.runOnUiThread {
+                    Toast.makeText(activity, R.string.status_sync_failed_retry, Toast.LENGTH_LONG).show()
+                }
             }
         }
 

@@ -40,4 +40,6 @@ enum class MessageSearchField(
     READ("read", SearchFieldType.NUMBER),
     FLAGGED("flagged", SearchFieldType.NUMBER),
     VISIBLE("visible", SearchFieldType.NUMBER),
+
+    CATEGORY("category", SearchFieldType.TEXT),
 }

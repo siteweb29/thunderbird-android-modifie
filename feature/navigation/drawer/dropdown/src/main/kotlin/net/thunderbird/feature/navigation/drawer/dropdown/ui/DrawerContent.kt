@@ -36,6 +36,7 @@ import net.thunderbird.feature.navigation.drawer.dropdown.ui.common.getAdditiona
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.folder.FolderList
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.setting.AccountSettingList
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.setting.FolderSettingList
+import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.MailDisplayAccount
 
 private const val ANIMATION_DURATION_MS = 300
 
@@ -155,7 +156,9 @@ private fun FolderContent(
     state: State,
     onEvent: (Event) -> Unit,
 ) {
-    val isUnifiedAccount = state.accounts.firstOrNull { it.id == state.selectedAccountId } is UnifiedDisplayAccount
+    val selectedAccount = state.accounts.firstOrNull { it.id == state.selectedAccountId }
+    val isUnifiedAccount = selectedAccount is UnifiedDisplayAccount
+    val isGmailAccount = selectedAccount is MailDisplayAccount && selectedAccount.isGmail()
 
     Surface(
         color = BoltTheme.colors.surfaceContainerLow,
@@ -172,6 +175,8 @@ private fun FolderContent(
                 },
                 showStarredCount = state.config.showStarredCount,
                 modifier = Modifier.weight(1f),
+                showGmailCategories = isGmailAccount,
+                onCategoryClick = { category -> onEvent(Event.OnCategoryClick(category)) },
             )
             DividerHorizontal()
             FolderSettingList(
@@ -183,4 +188,10 @@ private fun FolderContent(
             )
         }
     }
+}
+
+private val GMAIL_DOMAINS = setOf("gmail.com", "googlemail.com")
+
+private fun MailDisplayAccount.isGmail(): Boolean {
+    return email.substringAfterLast('@', missingDelimiterValue = "").lowercase() in GMAIL_DOMAINS
 }

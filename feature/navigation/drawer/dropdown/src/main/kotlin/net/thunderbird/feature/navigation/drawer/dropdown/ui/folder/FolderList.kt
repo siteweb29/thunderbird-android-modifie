@@ -22,6 +22,8 @@ internal fun FolderList(
     showStarredCount: Boolean,
     modifier: Modifier = Modifier,
     isExpandedInitial: Boolean = false,
+    showGmailCategories: Boolean = false,
+    onCategoryClick: (category: String) -> Unit = {},
 ) {
     val resources = LocalResources.current
     val folderNameFormatter = remember { FolderNameFormatter(resources) }
@@ -48,6 +50,12 @@ internal fun FolderList(
                 selectedFolderId = selectedFolder?.folderId,
                 isExpandInitial = isExpandedInitial,
             )
+        }
+
+        if (showGmailCategories) {
+            item(key = "gmail_categories") {
+                GmailCategoryItems(onCategoryClick = onCategoryClick)
+            }
         }
     }
 }

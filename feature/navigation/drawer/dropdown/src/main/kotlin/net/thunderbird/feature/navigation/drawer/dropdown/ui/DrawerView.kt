@@ -19,6 +19,7 @@ internal fun DrawerView(
     openAccount: (accountId: AccountId) -> Unit,
     openFolder: (accountId: AccountId, folderId: FolderId) -> Unit,
     openUnifiedFolder: (role: FolderRole) -> Unit,
+    openCategory: (accountId: AccountId, category: String) -> Unit = { _, _ -> },
     openSettings: () -> Unit,
     openAddAccount: () -> Unit,
     closeDrawer: () -> Unit,
@@ -34,6 +35,8 @@ internal fun DrawerView(
             )
 
             is Effect.OpenUnifiedFolder -> openUnifiedFolder(effect.role)
+
+            is Effect.OpenCategory -> openCategory(effect.accountId, effect.category)
 
             is Effect.OpenSettings -> openSettings()
 

@@ -11,6 +11,8 @@ internal object Capabilities {
     const val AUTH_EXTERNAL: String = "AUTH=EXTERNAL"
     const val LOGINDISABLED: String = "LOGINDISABLED"
     const val NAMESPACE: String = "NAMESPACE"
+
+    const val X_GM_EXT_1: String = "X-GM-EXT-1"
     const val COMPRESS_DEFLATE: String = "COMPRESS=DEFLATE"
     const val ID: String = "ID"
     const val STARTTLS: String = "STARTTLS"

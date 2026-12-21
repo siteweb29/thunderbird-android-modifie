@@ -93,6 +93,11 @@ interface MessageStore {
     fun setNewMessageState(folderId: FolderId, messageServerId: String, newMessage: Boolean)
 
     /**
+     * Sets the Gmail category ("primary", "promotions", "social", ...) of messages. Map: message server ID -> category.
+     */
+    fun setMessageCategories(folderId: FolderId, categories: Map<String, String>)
+
+    /**
      * Clear the new message state for all messages.
      */
     fun clearNewMessageState()

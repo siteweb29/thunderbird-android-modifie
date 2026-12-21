@@ -13,7 +13,7 @@ import net.thunderbird.components.core.logging.Logger;
 class StoreSchemaDefinition implements SchemaDefinition {
     private static final String TAG = "StoreSchemaDefinition";
 
-    static final int DB_VERSION = 92;
+    static final int DB_VERSION = 93;
 
     private final MigrationsHelper migrationsHelper;
     private final Logger logger;
@@ -147,6 +147,7 @@ class StoreSchemaDefinition implements SchemaDefinition {
                 "message_part_id INTEGER," +
                 "encryption_type TEXT," +
                 "new_message INTEGER DEFAULT 0," +
+                "category TEXT DEFAULT 'primary'," +
                 "account_id TEXT" +
                 ")");
 

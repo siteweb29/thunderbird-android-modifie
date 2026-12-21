@@ -130,6 +130,7 @@ turbine = "1.2.1"
 uri = "0.0.21"
 xmlpull = "1.0"
 zxing = "3.5.4"
+androidxBrowser = "1.9.0"
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }
@@ -226,6 +227,7 @@ androidx-webkit = { module = "androidx.webkit:webkit", version.ref = "androidxWe
 androidx-window = { module = "androidx.window:window", version.ref = "androidxWindow" }
 androidx-work-runtime = { module = "androidx.work:work-runtime", version.ref = "androidxWork" }
 androidx-work-testing = { module = "androidx.work:work-testing", version.ref = "androidxWork" }
+androidx-browser = { module = "androidx.browser:browser", version.ref = "androidxBrowser" }
 apache-httpclient5 = { module = "org.apache.httpcomponents.client5:httpclient5", version.ref = "apacheHttpclient5" }
 appauth = { module = "net.openid:appauth", version.ref = "appAuth" }
 assertk = { module = "com.willowtreeapps.assertk:assertk-jvm", version.ref = "assertk" }

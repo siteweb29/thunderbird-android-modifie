@@ -82,6 +82,10 @@ class K9BackendFolder(
         messageStore.setMessageFlag(folderId, messageServerId, flag, value)
     }
 
+    override fun setMessageCategories(categories: Map<String, String>) {
+        messageStore.setMessageCategories(folderId, categories)
+    }
+
     override suspend fun saveMessage(message: LegacyMessage, downloadState: MessageDownloadState) {
         requireMessageServerId(message)
 

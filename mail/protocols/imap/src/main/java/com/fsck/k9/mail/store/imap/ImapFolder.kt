@@ -67,6 +67,8 @@ interface ImapFolder {
         performFullTextSearch: Boolean,
     ): List<ImapMessage>
 
+    fun searchUidsByGmailQuery(query: String): Set<String>?
+
     @Throws(MessagingException::class)
     fun appendMessages(messages: List<Message>): Map<String, String>?
 

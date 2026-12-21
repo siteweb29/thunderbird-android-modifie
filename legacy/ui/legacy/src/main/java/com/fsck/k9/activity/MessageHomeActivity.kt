@@ -96,6 +96,7 @@ import net.thunderbird.core.android.common.contact.ContactRepository
 import net.thunderbird.feature.account.UnifiedAccountId
 
 private const val TAG = "MainActivity"
+private val GMAIL_CATEGORIES = setOf("promotions", "social", "updates", "forums")
 
 /**
  * The primary user interface of the application, responsible for displaying and managing the main screen.
@@ -713,6 +714,7 @@ open class MessageHomeActivity :
             openAddAccount = { launchAddAccountScreen() },
             openFolder = { accountId, folderId -> openFolder(accountId, folderId) },
             openUnifiedFolder = { role -> openUnifiedFolder(role) },
+            openCategory = { accountId, category -> openCategory(accountId, category) },
             openSettings = { SettingsActivity.launch(this) },
             createDrawerListener = { createDrawerListener() },
         )
@@ -771,6 +773,22 @@ open class MessageHomeActivity :
             false,
             false,
         )
+    }
+
+    private fun openCategory(accountId: AccountId, category: String) {
+        // Only known Gmail categories are accepted
+        if (category !in GMAIL_CATEGORIES) return
+
+        val account = accountManager.findById(accountId) ?: return
+        val inboxFolderId = account.inboxFolderId ?: return
+
+        val search = LocalMessageSearch().apply {
+            addAccountId(accountId)
+            addAllowedFolder(inboxFolderId)
+            and(MessageSearchField.CATEGORY, category, SearchAttribute.EQUALS)
+        }
+
+        actionDisplaySearch(this, search, noThreading = false, newTask = false)
     }
 
     private fun launchAddAccountScreen() {

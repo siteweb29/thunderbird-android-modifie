@@ -127,6 +127,8 @@ open class TestImapFolder(override val serverId: String) : ImapFolder {
         throw UnsupportedOperationException("not implemented")
     }
 
+    override fun searchUidsByGmailQuery(query: String): Set<String>? = null
+
     override fun search(
         queryString: String?,
         requiredFlags: Set<Flag>?,

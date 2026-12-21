@@ -116,6 +116,10 @@ class K9MessageStore(
         updateMessageOperations.setNewMessageState(folderId.toLegacyId(), messageServerId, newMessage)
     }
 
+    override fun setMessageCategories(folderId: FolderId, categories: Map<String, String>) {
+        updateMessageOperations.setMessageCategories(folderId.toLegacyId(), categories)
+    }
+
     override fun clearNewMessageState() {
         updateMessageOperations.clearNewMessageState()
     }

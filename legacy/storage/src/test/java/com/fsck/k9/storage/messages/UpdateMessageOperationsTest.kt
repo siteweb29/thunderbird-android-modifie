@@ -65,4 +65,68 @@ class UpdateMessageOperationsTest : RobolectricTest() {
             assertThat(message.newMessage).isEqualTo(0)
         }
     }
+
+    @Test
+    fun `new messages are in the primary category by default`() {
+        sqliteDatabase.createMessage(folderId = 1, uid = "uid1")
+
+        assertThat(readCategory(folderId = 1, uid = "uid1")).isEqualTo("primary")
+    }
+
+    @Test
+    fun `set message categories`() {
+        sqliteDatabase.createMessage(folderId = 1, uid = "uid1")
+        sqliteDatabase.createMessage(folderId = 1, uid = "uid2")
+        sqliteDatabase.createMessage(folderId = 1, uid = "uid3")
+
+        updateMessageOperations.setMessageCategories(
+            folderId = 1,
+            categories = mapOf("uid1" to "promotions", "uid2" to "social"),
+        )
+
+        assertThat(readCategory(folderId = 1, uid = "uid1")).isEqualTo("promotions")
+        assertThat(readCategory(folderId = 1, uid = "uid2")).isEqualTo("social")
+        assertThat(readCategory(folderId = 1, uid = "uid3")).isEqualTo("primary")
+    }
+
+    @Test
+    fun `set message categories only affects the given folder`() {
+        sqliteDatabase.createMessage(folderId = 1, uid = "uid1")
+        sqliteDatabase.createMessage(folderId = 2, uid = "uid1")
+
+        updateMessageOperations.setMessageCategories(folderId = 1, categories = mapOf("uid1" to "updates"))
+
+        assertThat(readCategory(folderId = 1, uid = "uid1")).isEqualTo("updates")
+        assertThat(readCategory(folderId = 2, uid = "uid1")).isEqualTo("primary")
+    }
+
+    @Test
+    fun `set message categories can move a message back to primary`() {
+        sqliteDatabase.createMessage(folderId = 1, uid = "uid1")
+        updateMessageOperations.setMessageCategories(folderId = 1, categories = mapOf("uid1" to "forums"))
+
+        updateMessageOperations.setMessageCategories(folderId = 1, categories = mapOf("uid1" to "primary"))
+
+        assertThat(readCategory(folderId = 1, uid = "uid1")).isEqualTo("primary")
+    }
+
+    @Test
+    fun `unknown categories are ignored`() {
+        sqliteDatabase.createMessage(folderId = 1, uid = "uid1")
+
+        updateMessageOperations.setMessageCategories(
+            folderId = 1,
+            categories = mapOf("uid1" to "x'; DROP TABLE messages; --"),
+        )
+
+        assertThat(readCategory(folderId = 1, uid = "uid1")).isEqualTo("primary")
+    }
+
+    private fun readCategory(folderId: Long, uid: String): String? {
+        val cursor = sqliteDatabase.rawQuery(
+            "SELECT category FROM messages WHERE folder_id = ? AND uid = ?",
+            arrayOf(folderId.toString(), uid),
+        )
+        return cursor.use { if (it.moveToFirst()) it.getString(0) else null }
+    }
 }

@@ -46,6 +46,7 @@ internal interface DrawerContract {
         data class OnAccountClick(val account: DisplayAccount) : Event
         data class OnAccountViewClick(val account: DisplayAccount) : Event
         data class OnFolderClick(val folder: DisplayFolder) : Event
+        data class OnCategoryClick(val category: String) : Event
         data object OnAccountSelectorClick : Event
         data object OnSettingsClick : Event
         data object OnSyncAccount : Event
@@ -57,6 +58,7 @@ internal interface DrawerContract {
         data class OpenAccount(val accountId: AccountId) : Effect
         data class OpenFolder(val accountId: AccountId, val folderId: FolderId) : Effect
         data class OpenUnifiedFolder(val role: FolderRole) : Effect
+        data class OpenCategory(val accountId: AccountId, val category: String) : Effect
         data object OpenSettings : Effect
         data object OpenAddAccount : Effect
         data object CloseDrawer : Effect

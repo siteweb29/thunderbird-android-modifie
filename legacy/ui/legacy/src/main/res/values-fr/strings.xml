@@ -94,6 +94,7 @@
     <string name="general_no_sender">Aucun expéditeur</string>
     <string name="status_loading_more">Chargement des courriels…</string>
     <string name="status_network_error">Erreur de connexion</string>
+    <string name="status_sync_failed_retry">La synchronisation a échoué</string>
     <string name="status_invalid_id_error">Le courriel est introuvable</string>
     <string name="status_loading_error">Erreur de chargement du courriel</string>
     <string name="load_more_messages_fmt">Charger jusqu’à <xliff:g id="messages_to_load">%d</xliff:g> de plus</string>

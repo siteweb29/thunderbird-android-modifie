@@ -19,6 +19,7 @@ import net.thunderbird.core.featureflag.FeatureFlagProvider
 import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListPreferencesManager
 import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.feature.search.legacy.SearchConditionTreeNode
@@ -109,7 +110,9 @@ class MessageListLoader(
 
     private fun loadMessageListForAccount(account: LegacyAccount, config: MessageListConfig): List<MessageListItem> {
         val accountId = account.id
-        val conditions = config.search.conditionsFor(account, outboxFolderManager) ?: return emptyList()
+        val conditions = config.search.conditionsFor(account, outboxFolderManager)
+            ?.let { restrictToPrimaryInInbox(account, config.search, it) }
+            ?: return emptyList()
         val threadId = getThreadId(config.search)
         val sortOrder = buildSortOrder(config)
         val mapper = MessageListItemMapper(
@@ -138,6 +141,33 @@ class MessageListLoader(
                 messageListRepository.getMessages(accountId, selection, selectionArgs, sortOrder, mapper)
             }
         }
+    }
+
+    /**
+     * The inbox only shows "primary" messages. Gmail's other categories get their own entries in the drawer.
+     */
+    private fun restrictToPrimaryInInbox(
+        account: LegacyAccount,
+        search: LocalMessageSearch,
+        conditions: SearchConditionTreeNode,
+    ): SearchConditionTreeNode {
+        val isCategorySearch = search.leafSet.any { it.condition?.field == MessageSearchField.CATEGORY }
+        if (search.isManualSearch || isCategorySearch) return conditions
+
+        val inboxFolderId = account.inboxFolderId
+        val isInboxSearch = search.unifiedFolderRole == FolderRole.INBOX ||
+            (inboxFolderId != null && search.folderIds == listOf(inboxFolderId))
+        if (!isInboxSearch) return conditions
+
+        val inboxCategories = SearchConditionTreeNode.Builder(
+            SearchCondition(MessageSearchField.CATEGORY, SearchAttribute.EQUALS, "primary"),
+        )
+            .or(SearchCondition(MessageSearchField.CATEGORY, SearchAttribute.EQUALS, "updates"))
+            .build()
+
+        return SearchConditionTreeNode.Builder(conditions)
+            .and(inboxCategories)
+            .build()
     }
 
     private fun buildSelection(

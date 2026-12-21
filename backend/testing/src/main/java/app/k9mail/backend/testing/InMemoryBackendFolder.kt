@@ -24,6 +24,7 @@ class InMemoryBackendFolder(
     val extraNumbers: MutableMap<String, Long> = mutableMapOf()
     private val messages = mutableMapOf<String, Message>()
     private val messageFlags = mutableMapOf<String, MutableSet<Flag>>()
+    val messageCategories = mutableMapOf<String, String>()
     private var moreMessages: MoreMessages = MoreMessages.UNKNOWN
     private var status: String? = null
     private var lastChecked = 0L
@@ -119,6 +120,9 @@ class InMemoryBackendFolder(
         }
     }
 
+    override fun setMessageCategories(categories: Map<String, String>) {
+        messageCategories.putAll(categories)
+    }
     override suspend fun saveMessage(message: Message, downloadState: MessageDownloadState) {
         val messageServerId = checkNotNull(message.uid)
         messages[messageServerId] = message
