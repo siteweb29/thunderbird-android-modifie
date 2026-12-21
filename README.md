@@ -98,3 +98,10 @@ If you want to use a fork of this project please ensure that you replace the OAu
 ## License
 
 Thunderbird for Android is licensed under the [Apache License, Version 2.0](LICENSE).
+
+
+## Les modifications par rapport à l'app officielle
+
+### Gmail (V2)
+- Ajout de la séparation entre les conversations **Principale**, **Promotions** et **Réseaux sociaux**.
+- Notifications limitées aux conversations **Principale**.
